@@ -1,0 +1,1 @@
+start pythonw.exe Pïpinos_bot.py
