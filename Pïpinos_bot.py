@@ -1,20 +1,25 @@
+import torchaudio_soundfile_patch  # noqa: F401 — before Coqui TTS (torchaudio.load → soundfile)
+
 import discord
 from discord.ext import commands
 import yt_dlp
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 import asyncio
+import traceback
 import torch
 from TTS.tts.configs.xtts_config import XttsConfig
-from TTS.tts.models.xtts import XttsAudioConfig
+from TTS.tts.models.xtts import XttsArgs, XttsAudioConfig
 from TTS.config.shared_configs import BaseDatasetConfig
 from TTS.api import TTS
 import uuid
 import discord
+
 discord.VoiceClient.wsapi_version = 10 
 
-# Load token from .env
-load_dotenv()
+# Load token from .env next to this file (not inside .venv — that folder gets recreated)
+load_dotenv(Path(__file__).resolve().parent / ".env")
 TOKEN = os.getenv("DISCORD_TOKEN")
 
 # Set up bot
@@ -110,8 +115,8 @@ async def knock(ctx):
         await ctx.send(f"❌ Failed to play sound: `{e}`")
         print(f"Error playing knock: {e}")
 
-# ---- FIX PyTorch safe globals for xtts_v2 ----
-torch.serialization.add_safe_globals([XttsConfig, XttsAudioConfig, BaseDatasetConfig])
+# ---- PyTorch 2.6+: torch.load defaults to weights_only; XTTS checkpoint needs these classes ----
+torch.serialization.add_safe_globals([XttsConfig, XttsAudioConfig, BaseDatasetConfig, XttsArgs])
 
 # Ruta a tu muestra de voz (acento argentino)
 VOICE_SAMPLE = "shuter voz base/shuter base para clon.wav"
@@ -162,7 +167,11 @@ async def say(ctx, *, text: str):
         )
 
     except Exception as e:
-        await ctx.send(f"❌ Error generando audio: {e}")
+        traceback.print_exc()
+        msg = str(e)
+        if len(msg) > 1800:
+            msg = msg[:1800] + "…"
+        await ctx.send(f"❌ Error generando audio: {msg}")
 
 def cleanup_file(path):
     try:

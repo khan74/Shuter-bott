@@ -1,6 +1,9 @@
 # Discord bot + voice / TTS stack (install torch per https://pytorch.org if needed)
-discord.py>=2.3.0
+discord.py[voice]>=2.3.0
+davey>=0.1.0
 python-dotenv>=1.0.0
 yt-dlp>=2024.1.0
 torch
+soundfile>=0.12.0
 TTS
+transformers>=4.33,<4.41

@@ -1,13 +1,16 @@
+import torchaudio_soundfile_patch  # noqa: F401
+
 import torch
 from TTS.tts.configs.xtts_config import XttsConfig
-from TTS.tts.models.xtts import XttsAudioConfig
+from TTS.tts.models.xtts import XttsArgs, XttsAudioConfig
 from TTS.config.shared_configs import BaseDatasetConfig
 
 # Allowlist all required classes for XTTS v2
 torch.serialization.add_safe_globals([
     XttsConfig,
     XttsAudioConfig,
-    BaseDatasetConfig
+    BaseDatasetConfig,
+    XttsArgs,
 ])
 
 from TTS.api import TTS
